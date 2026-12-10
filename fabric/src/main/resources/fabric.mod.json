@@ -28,7 +28,7 @@
     "fabric-api": ">=${fabric_version}",
     "trinkets_updated": ">=${trinkets_version}",
     "forgeconfigapiport": ">=${config_api_version}",
-    "minecraft": "${minecraft_version}",
+    "minecraft": "~${minecraft_version}",
     "java": ">=${java_version}"
   }
 }

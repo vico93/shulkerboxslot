@@ -2,7 +2,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) a
 
 For the full version history, see [CHANGELOG.md](CHANGELOG.md).
 
-## [Unreleased] - 7.0.0+26.4
+## [7.0.0+26.4.x]
 ### Changed
 - Ported the back slot, **X** key, and animated shulker boxes to Minecraft 26.4 on Fabric and NeoForge using Trinkets: Updated.
 - The two rendering settings still use `shulkerboxslot-server.toml`. Fabric uses Forge Config API Port; NeoForge uses its built-in config. World-specific overrides now belong in `syncedconfig/`.
