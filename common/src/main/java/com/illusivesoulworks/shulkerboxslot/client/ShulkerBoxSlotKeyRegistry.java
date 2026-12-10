@@ -18,20 +18,18 @@
 package com.illusivesoulworks.shulkerboxslot.client;
 
 import com.illusivesoulworks.shulkerboxslot.ShulkerBoxSlotConstants;
-import com.illusivesoulworks.shulkerboxslot.platform.ClientServices;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.resources.Identifier;
 
 public class ShulkerBoxSlotKeyRegistry {
 
   public static final String CONFIG_OPEN_DESC = "key." + ShulkerBoxSlotConstants.MOD_ID + ".open.desc";
-  public static final String CONFIG_CATEGORY = "key." + ShulkerBoxSlotConstants.MOD_ID + ".category";
+  public static final Identifier CATEGORY_ID = Identifier.fromNamespaceAndPath(ShulkerBoxSlotConstants.MOD_ID, "main");
 
   public static KeyMapping openShulkerBox;
 
-  public static void setup() {
-    openShulkerBox =
-        ClientServices.INSTANCE.createKeyMapping(InputConstants.KEY_X, CONFIG_OPEN_DESC,
-            CONFIG_CATEGORY);
+  public static void setup(KeyMapping.Category category) {
+    openShulkerBox = new KeyMapping(CONFIG_OPEN_DESC, InputConstants.KEY_X, category);
   }
 }

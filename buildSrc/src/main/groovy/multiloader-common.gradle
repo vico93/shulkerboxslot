@@ -15,77 +15,37 @@ java {
 
 repositories {
     mavenCentral()
-    // https://docs.gradle.org/current/userguide/declaring_repositories.html#declaring_content_exclusively_found_in_one_repository
-    exclusiveContent {
-        forRepository {
-            maven {
-                name = 'Sponge'
-                url = 'https://repo.spongepowered.org/repository/maven-public'
-            }
-        }
-        filter { includeGroupAndSubgroups('org.spongepowered') }
-    }
-    exclusiveContent {
-        forRepositories(
-                maven {
-                    name = 'ParchmentMC'
-                    url = 'https://maven.parchmentmc.org/'
-                },
-                maven {
-                    name = "NeoForge"
-                    url = 'https://maven.neoforged.net/releases'
-                }
-        )
-        filter { includeGroup('org.parchmentmc.data') }
+    maven {
+        name = 'Fabric'
+        url = 'https://maven.fabricmc.net/'
+        content { includeGroup 'net.fabricmc' }
     }
     maven {
-        name = 'Illusive Soulworks'
-        url = 'https://maven.theillusivec4.top'
+        name = 'Nucleoid'
+        url = 'https://maven.nucleoid.xyz/releases'
+        content { includeGroup 'eu.pb4' }
     }
-    maven { url = "https://jitpack.io" }
     maven {
-        name = 'BlameJared Maven (CrT / Bookshelf)'
-        url = 'https://maven.blamejared.com'
+        name = 'Fuzs Mod Resources'
+        url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven'
+        content { includeGroup 'fuzs.forgeconfigapiport' }
     }
-
     maven {
         name = "TerraformersMC"
         url = "https://maven.terraformersmc.com/"
+        content { includeGroup 'com.terraformersmc' }
     }
-
-    maven {
-        name = "Ladysnake Mods"
-        url = "https://maven.ladysnake.org/releases"
-    }
-    exclusiveContent {
-        forRepository {
-            maven {
-                url "https://cursemaven.com"
-            }
-        }
-        filter {
-            includeGroup "curse.maven"
-        }
-    }
-
-    maven {
-        name = "Reinforced Storage"
-        url = 'https://raw.githubusercontent.com/Aton-Kish/mcmod/maven'
-    }
-
-    maven {
-        name = "Reinforced Storage Dependencies"
-        url = 'https://maven.shedaniel.me/'
-    }
-
-//    maven {
-//        name = "OctoStudios"
-//        url = uri("https://maven.octo-studios.com/releases")
-//    }
 }
 
 dependencies {
+    // Trinkets' shared renderer API carries Fabric environment annotations on both loaders.
+    compileOnly("net.fabricmc:fabric-loader:${fabric_loader_version}") { transitive = false }
     implementation 'org.jetbrains:annotations:24.1.0'
+    implementation "eu.pb4:trinkets:${trinkets_version}"
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = java_version.toInteger()
 }
 
 // Declare capabilities on the outgoing configurations.
@@ -134,7 +94,6 @@ processResources {
             "group"                      : project.group, //Else we target the task's group.
             "minecraft_version"          : minecraft_version,
             "minecraft_version_range"    : minecraft_version_range,
-            "minecraft_version_range_alt": minecraft_version_range_alt,
             "fabric_version"             : fabric_version,
             "fabric_loader_version"      : fabric_loader_version,
             "mod_name"                   : mod_name,
@@ -145,9 +104,9 @@ processResources {
             "sources_url"                : sources_url,
             "description"                : project.description,
             "neoforge_version"           : neoforge_version,
-            "neoforge_version_range"     : neoforge_version_range,
             "java_version"               : java_version,
-            "curios_version_range"       : curios_version_range
+            "trinkets_version"           : trinkets_version,
+            "config_api_version"         : config_api_version
     ]
 
     filesMatching(['pack.mcmeta', 'fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml', '*.mixins.json']) {
@@ -159,13 +118,14 @@ processResources {
 publishing {
     publications {
         register('mavenJava', MavenPublication) {
-            artifactId base.archivesName.get()
+            artifactId = base.archivesName.get()
             from components.java
         }
     }
     repositories {
-        maven {
-            url System.getenv("local_maven_url")
+        def localRepository = System.getenv("local_maven_url")
+        if (localRepository) {
+            maven { url = uri(localRepository) }
         }
     }
 }

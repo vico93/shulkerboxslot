@@ -20,14 +20,8 @@ package com.illusivesoulworks.shulkerboxslot.platform;
 import com.illusivesoulworks.shulkerboxslot.common.network.CPayloadOpenShulkerBox;
 import com.illusivesoulworks.shulkerboxslot.platform.services.IClientPlatform;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.client.KeyMapping;
 
 public class FabricClientPlatform implements IClientPlatform {
-
-  @Override
-  public KeyMapping createKeyMapping(int key, String desc, String category) {
-    return new KeyMapping(desc, key, category);
-  }
 
   @Override
   public void sendOpenPacket() {

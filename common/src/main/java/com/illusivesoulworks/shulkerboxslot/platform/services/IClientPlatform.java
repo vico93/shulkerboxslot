@@ -17,11 +17,7 @@
 
 package com.illusivesoulworks.shulkerboxslot.platform.services;
 
-import net.minecraft.client.KeyMapping;
-
 public interface IClientPlatform {
-
-  KeyMapping createKeyMapping(int key, String desc, String category);
 
   void sendOpenPacket();
 }

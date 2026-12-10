@@ -8,7 +8,7 @@
  *
  * Shulker Box Slot is distributed in the hope that it will be useful, but
  * WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR PARTICULAR PURPOSE.  See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public
@@ -17,46 +17,13 @@
 
 package com.illusivesoulworks.shulkerboxslot.platform;
 
-import com.illusivesoulworks.shulkerboxslot.ShulkerBoxSlotCommonMod;
 import com.illusivesoulworks.shulkerboxslot.common.network.CPayloadOpenShulkerBox;
 import com.illusivesoulworks.shulkerboxslot.platform.services.IClientPlatform;
-import javax.annotation.Nonnull;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
-import net.neoforged.neoforge.client.settings.IKeyConflictContext;
-import net.neoforged.neoforge.network.PacketDistributor;
-import top.theillusivec4.curios.api.CuriosApi;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 public class NeoForgeClientPlatform implements IClientPlatform {
-
-  @Override
-  public KeyMapping createKeyMapping(int key, String desc, String category) {
-    IKeyConflictContext ctx = new IKeyConflictContext() {
-      @Override
-      public boolean isActive() {
-        LocalPlayer player = Minecraft.getInstance().player;
-
-        if (player != null) {
-          return CuriosApi.getCuriosInventory(player).map(inv -> inv.findFirstCurio(
-                  stack -> ShulkerBoxSlotCommonMod.isShulkerBox(stack.getItem())).isPresent())
-              .orElse(false);
-        }
-        return false;
-      }
-
-      @Override
-      public boolean conflicts(@Nonnull IKeyConflictContext other) {
-        return false;
-      }
-    };
-    KeyMapping mapping = new KeyMapping(desc, key, category);
-    mapping.setKeyConflictContext(ctx);
-    return mapping;
-  }
-
   @Override
   public void sendOpenPacket() {
-    PacketDistributor.sendToServer(CPayloadOpenShulkerBox.INSTANCE);
+    ClientPacketDistributor.sendToServer(CPayloadOpenShulkerBox.INSTANCE);
   }
 }

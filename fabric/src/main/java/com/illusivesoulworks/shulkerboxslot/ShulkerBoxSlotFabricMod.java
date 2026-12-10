@@ -18,58 +18,40 @@
 package com.illusivesoulworks.shulkerboxslot;
 
 import com.illusivesoulworks.shulkerboxslot.common.TrinketShulkerBox;
-import com.illusivesoulworks.shulkerboxslot.common.integration.reinfshulker.ReinfShulkerPlugin;
 import com.illusivesoulworks.shulkerboxslot.common.network.CPayloadOpenShulkerBox;
 import com.illusivesoulworks.shulkerboxslot.common.network.SPayloadSyncAnimation;
-import dev.emi.trinkets.api.TrinketsApi;
+import eu.pb4.trinkets.api.callback.TrinketCallback;
+import fuzs.forgeconfigapiport.fabric.api.v6.ConfigRegistry;
+import fuzs.forgeconfigapiport.fabric.fml.config.ModConfig;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.Item;
+import net.minecraft.resources.Identifier;
 
 public class ShulkerBoxSlotFabricMod implements ModInitializer {
 
   public static final DataComponentType<AnimProgressComponent> ANIM_PROGRESS =
       Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
-          ResourceLocation.fromNamespaceAndPath(ShulkerBoxSlotConstants.MOD_ID,
+          Identifier.fromNamespaceAndPath(ShulkerBoxSlotConstants.MOD_ID,
               "animation_progress"),
           DataComponentType.<AnimProgressComponent>builder().persistent(AnimProgressComponent.CODEC)
               .networkSynchronized(AnimProgressComponent.STREAM_CODEC).build()
       );
 
-  public static boolean isReinfShulkerLoaded = false;
-
   @Override
   public void onInitialize() {
-    isReinfShulkerLoaded = FabricLoader.getInstance().isModLoaded("reinfshulker");
-
-    for (Item shulkerBox : ShulkerBoxSlotCommonMod.getShulkerBoxes()) {
-      TrinketsApi.registerTrinket(shulkerBox, new TrinketShulkerBox());
-    }
-    PayloadTypeRegistry.playC2S()
+    ConfigRegistry.INSTANCE.register(ShulkerBoxSlotConstants.MOD_ID, ModConfig.Type.SYNCED,
+        ShulkerBoxSlotConfig.SERVER_SPEC, ShulkerBoxSlotConfig.FILE_NAME);
+    var callback = new TrinketShulkerBox();
+    ShulkerBoxSlotCommonMod.forEachShulkerBox(item -> TrinketCallback.setCallback(item, callback));
+    PayloadTypeRegistry.serverboundPlay()
         .register(CPayloadOpenShulkerBox.TYPE, CPayloadOpenShulkerBox.STREAM_CODEC);
-    PayloadTypeRegistry.playS2C()
+    PayloadTypeRegistry.clientboundPlay()
         .register(SPayloadSyncAnimation.TYPE, SPayloadSyncAnimation.STREAM_CODEC);
-    ServerPlayNetworking.registerGlobalReceiver(CPayloadOpenShulkerBox.TYPE, (payload, context) -> {
-      ServerPlayer player = context.player();
-      context.server().execute(() -> {
-
-        if (isReinfShulkerLoaded) {
-          ReinfShulkerPlugin.handleOpenPacket(player);
-        } else {
-          CPayloadOpenShulkerBox.handle(player);
-        }
-      });
-    });
-
-    if (isReinfShulkerLoaded) {
-      ReinfShulkerPlugin.onInitialize();
-    }
+    ServerPlayNetworking.registerGlobalReceiver(CPayloadOpenShulkerBox.TYPE,
+        (payload, context) -> CPayloadOpenShulkerBox.handle(context.player()));
   }
 }

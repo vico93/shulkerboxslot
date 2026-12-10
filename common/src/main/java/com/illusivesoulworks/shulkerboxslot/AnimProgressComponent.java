@@ -3,91 +3,55 @@ package com.illusivesoulworks.shulkerboxslot;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
-import java.util.Objects;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
+import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity.AnimationStatus;
 
-public class AnimProgressComponent {
+public record AnimProgressComponent(AnimationStatus status, float progress, float oldProgress) {
 
+  public static final AnimProgressComponent CLOSED =
+      new AnimProgressComponent(AnimationStatus.CLOSED, 0.0F, 0.0F);
+  private static final Codec<AnimationStatus> STATUS_CODEC =
+      Codec.intRange(0, AnimationStatus.values().length - 1)
+          .xmap(id -> AnimationStatus.values()[id], AnimationStatus::ordinal);
   public static final Codec<AnimProgressComponent> CODEC = RecordCodecBuilder.create(instance ->
       instance.group(
-          Codec.INT.fieldOf("status").forGetter(s -> s.status.ordinal()),
-          Codec.FLOAT.fieldOf("progress").forGetter(s -> s.progress),
-          Codec.FLOAT.fieldOf("oldProgress").forGetter(s -> s.oldProgress)
-      ).apply(instance, AnimProgressComponent::new)
-  );
+          STATUS_CODEC.fieldOf("status").forGetter(AnimProgressComponent::status),
+          Codec.FLOAT.fieldOf("progress").forGetter(AnimProgressComponent::progress),
+          Codec.FLOAT.fieldOf("oldProgress").forGetter(AnimProgressComponent::oldProgress)
+      ).apply(instance, AnimProgressComponent::new));
   public static final StreamCodec<ByteBuf, AnimProgressComponent> STREAM_CODEC =
-      StreamCodec.composite(
-          ByteBufCodecs.INT, s -> s.status.ordinal(),
-          ByteBufCodecs.FLOAT, s -> s.progress,
-          ByteBufCodecs.FLOAT, s -> s.oldProgress,
-          AnimProgressComponent::new
-      );
-
-  private ShulkerBoxBlockEntity.AnimationStatus status;
-  private float progress;
-  private float oldProgress;
-
-  public AnimProgressComponent() {
-    this.status = ShulkerBoxBlockEntity.AnimationStatus.CLOSED;
-    this.progress = 0.0f;
-    this.oldProgress = 0.0f;
-  }
-
-  public AnimProgressComponent(int status, float progress, float oldProgress) {
-    this.status = ShulkerBoxBlockEntity.AnimationStatus.values()[status];
-    this.progress = progress;
-    this.oldProgress = oldProgress;
-  }
+      StreamCodec.composite(ByteBufCodecs.INT.map(id -> AnimationStatus.values()[id],
+              AnimationStatus::ordinal), AnimProgressComponent::status,
+          ByteBufCodecs.FLOAT, AnimProgressComponent::progress,
+          ByteBufCodecs.FLOAT, AnimProgressComponent::oldProgress, AnimProgressComponent::new);
 
   public float getProgress(float partialTicks) {
-    return Mth.lerp(partialTicks, this.oldProgress, this.progress);
+    return Mth.lerp(partialTicks, oldProgress, progress);
   }
 
-  public void setStatus(ShulkerBoxBlockEntity.AnimationStatus status) {
-    this.status = status;
+  public AnimProgressComponent withStatus(AnimationStatus status) {
+    return new AnimProgressComponent(status, progress, oldProgress);
   }
 
-  public void tick() {
-    this.oldProgress = this.progress;
-
-    switch (this.status) {
-      case CLOSED -> this.progress = 0.0F;
-      case OPENING -> {
-        this.progress += 0.1F;
-        if (this.progress >= 1.0F) {
-          this.status = ShulkerBoxBlockEntity.AnimationStatus.OPENED;
-          this.progress = 1.0F;
-        }
-      }
-      case CLOSING -> {
-        this.progress -= 0.1F;
-        if (this.progress <= 0.0F) {
-          this.status = ShulkerBoxBlockEntity.AnimationStatus.CLOSED;
-          this.progress = 0.0F;
-        }
-      }
-      case OPENED -> this.progress = 1.0F;
+  public AnimProgressComponent tick() {
+    float next = switch (status) {
+      case OPENING -> Math.min(1.0F, progress + 0.1F);
+      case CLOSING -> Math.max(0.0F, progress - 0.1F);
+      case OPENED -> 1.0F;
+      case CLOSED -> 0.0F;
+    };
+    if (next == progress && oldProgress == progress
+        && (status == AnimationStatus.OPENED || status == AnimationStatus.CLOSED)) {
+      return this;
     }
-  }
-
-  @Override
-  public boolean equals(Object o) {
-    if (this == o) {
-      return true;
+    AnimationStatus nextStatus = status;
+    if (next == 1.0F) {
+      nextStatus = AnimationStatus.OPENED;
+    } else if (next == 0.0F) {
+      nextStatus = AnimationStatus.CLOSED;
     }
-    if (o == null || getClass() != o.getClass()) {
-      return false;
-    }
-    AnimProgressComponent that = (AnimProgressComponent) o;
-    return Float.compare(progress, that.progress) == 0 &&
-        Float.compare(oldProgress, that.oldProgress) == 0 && status == that.status;
-  }
-
-  @Override
-  public int hashCode() {
-    return Objects.hash(status, progress, oldProgress);
+    return new AnimProgressComponent(nextStatus, next, progress);
   }
 }

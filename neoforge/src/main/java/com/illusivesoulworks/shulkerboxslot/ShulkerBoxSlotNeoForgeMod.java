@@ -17,30 +17,27 @@
 
 package com.illusivesoulworks.shulkerboxslot;
 
-import com.illusivesoulworks.shulkerboxslot.common.CurioShulkerBox;
-import com.illusivesoulworks.shulkerboxslot.common.ShulkerBoxClientPayloadHandler;
-import com.illusivesoulworks.shulkerboxslot.common.ShulkerBoxServerPayloadHandler;
+import com.illusivesoulworks.shulkerboxslot.common.NeoForgeTrinketShulkerBox;
 import com.illusivesoulworks.shulkerboxslot.common.network.CPayloadOpenShulkerBox;
 import com.illusivesoulworks.shulkerboxslot.common.network.SPayloadSyncAnimation;
+import eu.pb4.trinkets.api.callback.TrinketCallback;
 import net.minecraft.core.component.DataComponentType;
-import net.minecraft.world.item.Item;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModList;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import top.theillusivec4.curios.api.CuriosCapability;
 
 @Mod(ShulkerBoxSlotConstants.MOD_ID)
 public class ShulkerBoxSlotNeoForgeMod {
 
-  public static boolean isQuickRightClickLoaded = false;
-
   public static final DeferredRegister.DataComponents DATA_COMPONENTS =
-      DeferredRegister.createDataComponents(ShulkerBoxSlotConstants.MOD_ID);
+      DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, ShulkerBoxSlotConstants.MOD_ID);
   public static final DeferredHolder<DataComponentType<?>, DataComponentType<AnimProgressComponent>>
       ANIM_PROGRESS = DATA_COMPONENTS.registerComponentType(
       "animation_progress",
@@ -49,32 +46,27 @@ public class ShulkerBoxSlotNeoForgeMod {
           .networkSynchronized(AnimProgressComponent.STREAM_CODEC)
   );
 
-  public ShulkerBoxSlotNeoForgeMod(IEventBus eventBus) {
+  public ShulkerBoxSlotNeoForgeMod(IEventBus eventBus, ModContainer container) {
     DATA_COMPONENTS.register(eventBus);
     eventBus.addListener(this::setup);
     eventBus.addListener(this::registerPayloadHandler);
-    eventBus.addListener(this::registerCaps);
-    ShulkerBoxSlotConfig.setup();
+    container.registerConfig(ModConfig.Type.SYNCED, ShulkerBoxSlotConfig.SERVER_SPEC, ShulkerBoxSlotConfig.FILE_NAME);
   }
 
   private void setup(final FMLCommonSetupEvent evt) {
-    isQuickRightClickLoaded = ModList.get().isLoaded("quickrightclick");
+    evt.enqueueWork(() -> {
+      var callback = new NeoForgeTrinketShulkerBox();
+      ShulkerBoxSlotCommonMod.forEachShulkerBox(item -> TrinketCallback.setCallback(item, callback));
+    });
   }
 
   private void registerPayloadHandler(final RegisterPayloadHandlersEvent evt) {
-    evt.registrar(ShulkerBoxSlotConstants.MOD_ID)
-        .playToClient(SPayloadSyncAnimation.TYPE, SPayloadSyncAnimation.STREAM_CODEC,
-            ShulkerBoxClientPayloadHandler.getInstance()::handle);
-    evt.registrar(ShulkerBoxSlotConstants.MOD_ID)
-        .playToServer(CPayloadOpenShulkerBox.TYPE, CPayloadOpenShulkerBox.STREAM_CODEC,
-            ShulkerBoxServerPayloadHandler.getInstance()::handleOpenShulkerBox);
-  }
-
-  private void registerCaps(RegisterCapabilitiesEvent evt) {
-
-    for (Item shulkerBox : ShulkerBoxSlotCommonMod.getShulkerBoxes()) {
-      evt.registerItem(CuriosCapability.ITEM, (stack, ctx) -> new CurioShulkerBox(stack),
-          shulkerBox);
-    }
+    evt.registrar("2")
+        .playToClient(SPayloadSyncAnimation.TYPE, SPayloadSyncAnimation.STREAM_CODEC)
+        .playToServer(CPayloadOpenShulkerBox.TYPE, CPayloadOpenShulkerBox.STREAM_CODEC, (payload, context) -> {
+          if (context.player() instanceof ServerPlayer player) {
+            CPayloadOpenShulkerBox.handle(player);
+          }
+        });
   }
 }

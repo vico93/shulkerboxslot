@@ -15,18 +15,26 @@
  * License along with Shulker Box Slot.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package com.illusivesoulworks.shulkerboxslot;
+package com.illusivesoulworks.shulkerboxslot.common;
 
-import com.illusivesoulworks.shulkerboxslot.platform.Services;
+import eu.pb4.trinkets.api.TrinketSlotAccess;
+import java.util.Optional;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
-public class BaseShulkerBoxAccessory {
+public class NeoForgeTrinketShulkerBox extends TrinketShulkerBox {
 
-  public void tick(ItemStack stack) {
-    stack.update(Services.INSTANCE.getAnimationComponent(), new AnimProgressComponent(),
-        animation -> {
-          animation.tick();
-          return animation;
-        });
+  @Override
+  public Optional<Holder<SoundEvent>> getEquipSound(ItemStack stack, TrinketSlotAccess slot, LivingEntity entity) {
+    return Optional.of(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.SHULKER_BOX_CLOSE));
+  }
+
+  @Override
+  public boolean canEquipFromUse(ItemStack stack, LivingEntity entity) {
+    return stack.getCount() == 1;
   }
 }

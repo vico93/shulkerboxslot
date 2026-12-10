@@ -26,11 +26,8 @@ public class ShulkerBoxSlotClientEvents {
   public static void clientTick() {
     LocalPlayer player = Minecraft.getInstance().player;
 
-    if (player != null) {
-      final boolean isKeyDown = ShulkerBoxSlotKeyRegistry.openShulkerBox.isDown();
-      final boolean isGameFocused = !Minecraft.getInstance().isPaused();
-
-      if (isKeyDown && isGameFocused) {
+    while (ShulkerBoxSlotKeyRegistry.openShulkerBox.consumeClick()) {
+      if (player != null && !Minecraft.getInstance().isPaused() && player.containerMenu == player.inventoryMenu) {
         ClientServices.INSTANCE.sendOpenPacket();
       }
     }

@@ -21,19 +21,10 @@ import com.illusivesoulworks.shulkerboxslot.AnimProgressComponent;
 import com.illusivesoulworks.shulkerboxslot.common.network.SPayloadSyncAnimation;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemStack;
-import org.apache.commons.lang3.tuple.Triple;
 
 public interface ICommonPlatform {
 
   DataComponentType<AnimProgressComponent> getAnimationComponent();
 
-  Triple<ItemStack, String, Integer> findShulkerBoxAccessory(LivingEntity livingEntity);
-
-  ItemStack getShulkerBoxAccessory(LivingEntity livingEntity, String id, int index);
-
   void sendSyncPacket(SPayloadSyncAnimation packet, ServerPlayer player);
-
-  boolean isElytraSlotLoaded();
 }

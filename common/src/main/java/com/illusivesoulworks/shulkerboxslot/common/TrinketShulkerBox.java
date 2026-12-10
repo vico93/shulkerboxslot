@@ -17,21 +17,29 @@
 
 package com.illusivesoulworks.shulkerboxslot.common;
 
-import com.illusivesoulworks.shulkerboxslot.BaseShulkerBoxAccessory;
-import dev.emi.trinkets.api.SlotReference;
-import dev.emi.trinkets.api.Trinket;
+import com.illusivesoulworks.shulkerboxslot.AnimProgressComponent;
+import com.illusivesoulworks.shulkerboxslot.platform.Services;
+import eu.pb4.trinkets.api.TrinketSlotAccess;
+import eu.pb4.trinkets.api.callback.TrinketCallback;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
-public class TrinketShulkerBox extends BaseShulkerBoxAccessory implements Trinket {
+public class TrinketShulkerBox implements TrinketCallback {
 
   @Override
-  public void tick(ItemStack stack, SlotReference slot, LivingEntity entity) {
-    this.tick(stack);
+  public void tick(ItemStack stack, TrinketSlotAccess slot, LivingEntity entity) {
+    var type = Services.INSTANCE.getAnimationComponent();
+    AnimProgressComponent animation = stack.get(type);
+    if (animation != null) {
+      AnimProgressComponent next = animation.tick();
+      if (next != animation) {
+        stack.set(type, next);
+      }
+    }
   }
 
   @Override
-  public boolean canEquip(ItemStack stack, SlotReference slot, LivingEntity entity) {
+  public boolean canEquip(ItemStack stack, TrinketSlotAccess slot, LivingEntity entity) {
     return stack.getCount() == 1;
   }
 }

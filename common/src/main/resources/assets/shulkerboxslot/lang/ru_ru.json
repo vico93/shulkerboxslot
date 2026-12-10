@@ -1,6 +1,6 @@
 {
-  "key.shulkerboxslot.category": "Слот для шалкерового ящика",
+  "key.category.shulkerboxslot.main": "Слот для шалкерового ящика",
   "key.shulkerboxslot.open.desc": "Открыть шалкеровый ящик",
-  "gui.shulkerboxslot.config.renderShulkerBox.name": "Отображать экипированный шалкеровый ящик",
-  "gui.shulkerboxslot.config.renderShulkerBox.description": "Если включено, отображает экипированный шалкеровый ящик на игроках."
+  "gui.shulkerboxslot.config.renderShulkerBox": "Отображать экипированный шалкеровый ящик",
+  "gui.shulkerboxslot.config.renderShulkerBox.tooltip": "Если включено, отображает экипированный шалкеровый ящик на игроках."
 }
