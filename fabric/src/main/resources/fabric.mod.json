@@ -5,6 +5,7 @@
   "name": "${mod_name}",
   "description": "${description}",
   "authors": [
+    "Vico",
     "${mod_author}"
   ],
   "contact": {

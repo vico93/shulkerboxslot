@@ -14,18 +14,10 @@ When upgrading a NeoForge world from Curios, move equipped boxes into the normal
 ### Fabric
 ![](https://i.ibb.co/bFcF5by/trinketshulkerbox.png)
 
-## Downloads
-
-**CurseForge**
-- [![](http://cf.way2muchnoise.eu/short_shulker-box-slot_downloads%20on%20Forge.svg)](https://www.curseforge.com/minecraft/mc-mods/shulker-box-slot/files) [![](http://cf.way2muchnoise.eu/versions/shulker-box-slot.svg)](https://www.curseforge.com/minecraft/mc-mods/shulker-box-slot)
-- [![](http://cf.way2muchnoise.eu/short_shulker-box-slot-fabric_downloads%20on%20Fabric.svg)](https://www.curseforge.com/minecraft/mc-mods/shulker-box-slot-fabric/files) [![](http://cf.way2muchnoise.eu/versions/shulker-box-slot-fabric.svg)](https://www.curseforge.com/minecraft/mc-mods/shulker-box-slot-fabric)
-
 ## Support
 
-Please report all bugs, issues, and feature requests to the
-[issue tracker](https://github.com/illusivesoulworks/shulkerboxslot/issues).
-
-For non-technical support and questions, join the developer's [Discord](https://discord.gg/JWgrdwt).
+Please report all bugs, issues, and feature requests of this fork to the
+[issue tracker](https://github.com/vico93/shulkerboxslot/issues).
 
 ## License
 
@@ -33,8 +25,4 @@ All source code and assets are licensed under LGPL-3.0-or-later.
 
 ## Donations
 
-Donations to the developer can be sent through [Ko-fi](https://ko-fi.com/C0C1NL4O).
-
-## Affiliates
-
-[![BisectHosting](https://i.ibb.co/1G4QPdc/bh-illusive.png)](https://bisecthosting.com/illusive)
+Donations to the original developer can be sent through [Ko-fi](https://ko-fi.com/C0C1NL4O).
