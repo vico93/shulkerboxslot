@@ -1,12 +1,14 @@
 # Shulker Box Slot
 
-Shulker Box Slot is a mod that uses Curios API/Trinkets API to add a new slot, the Back slot to the player inventory and
-allows shulker boxes to be placed into this slot. While a shulker box is in this slot, the player can use a keybinding,
-default 'X', to directly access its contents. This allows the player to interact with a shulker box's contents more
-freely and easily without the need to place it down, to sacrifice an inventory slot to keep it around, or to need to
-search through a player's inventory for the box.
+Equip a shulker box in the **Back** slot and press **X** to open it without placing it down. The key can be rebound in Controls.
 
-### Forge
+This branch targets **Minecraft 26.4** and **Java 25**. Install [Trinkets: Updated](https://modrinth.com/mod/trinkets-updated) on both Fabric and NeoForge. Fabric also requires [Fabric API](https://modrinth.com/mod/fabric-api) and [Forge Config API Port](https://modrinth.com/mod/forge-config-api-port); NeoForge provides the config API itself.
+
+`config/shulkerboxslot-server.toml` controls whether the box renders and whether it remains visible with elytra or capes. To override the settings for one world, put the same file in that world's `syncedconfig/` directory.
+
+When upgrading a NeoForge world from Curios, move equipped boxes into the normal player inventory first. The new back slot uses Trinkets storage.
+
+### Earlier Forge versions
 ![](https://i.ibb.co/whCkr3D/shulkerbox.png)
 
 ### Fabric
