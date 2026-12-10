@@ -1,3 +1,8 @@
+# ai
+/.opencode/
+opencode.json
+opencode.jsonc
+
 # eclipse
 bin
 *.launch
